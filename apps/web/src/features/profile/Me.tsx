@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { AppShell } from '@/components/AppShell';
+import { QueryError } from '@/components/Person';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -41,8 +42,14 @@ export function Me() {
 
   return (
     <AppShell title={t('me.title')}>
-      {!me.data || !draft ? (
-        <Skeleton className="h-64 w-full rounded-2xl" />
+      {me.isError && !me.data ? (
+        <QueryError onRetry={() => void me.refetch()} />
+      ) : !me.data || !draft ? (
+        <div className="grid gap-6" aria-busy="true">
+          <Skeleton className="h-11 w-full" />
+          <Skeleton className="h-24 w-full rounded-2xl" />
+          <Skeleton className="h-64 w-full rounded-2xl" />
+        </div>
       ) : (
         <div className="grid gap-8">
           <div className="grid gap-2">

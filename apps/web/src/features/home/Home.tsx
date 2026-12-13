@@ -1,10 +1,10 @@
-import { CircleCheck, Clock, Loader2, Phone, Star } from 'lucide-react';
+import { CircleCheck, Clock, Loader2, Phone, PhoneCall, Star } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LanguageSelect } from '@/components/LanguageSelect';
 import { useNavigate } from 'react-router-dom';
 import { AppShell } from '@/components/AppShell';
-import { EmptyState, Person, RowList } from '@/components/Person';
+import { EmptyState, Person, QueryError, RowList, RowListSkeleton } from '@/components/Person';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { StatCard } from '@/components/StatCard';
@@ -49,14 +49,21 @@ export function Home() {
 
   const favourites = (contacts.data ?? []).filter((c) => c.favourite);
   const stats = useMemo(() => callStats(calls.data ?? []), [calls.data]);
-  const loading = contacts.isLoading || calls.isLoading;
+  const contactsLoading = contacts.isLoading;
+  const callsLoading = calls.isLoading;
 
   return (
     <AppShell title={t('home.title')} action={<Button onClick={() => setOpen(true)}><Phone className="size-4" /> {t('home.newCall')}</Button>}>
       <div className="grid gap-8">
         {error && <Alert variant="destructive" role="alert"><AlertDescription>{error}</AlertDescription></Alert>}
 
-        {loading && <Skeleton className="h-32 w-full rounded-2xl" />}
+        {contactsLoading && (
+          <section className="grid gap-3" aria-busy="true">
+            <Skeleton className="h-4 w-24" />
+            <RowListSkeleton rows={2} />
+          </section>
+        )}
+        {contacts.isError && <QueryError onRetry={() => void contacts.refetch()} />}
 
         {favourites.length > 0 && (
           <section className="grid gap-3">
@@ -78,12 +85,14 @@ export function Home() {
 
         <section className="grid gap-3">
           <h2 className="text-sm font-medium text-muted-foreground">{t('home.statsTitle')}</h2>
-          {loading ? (
-            <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+          {callsLoading ? (
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-4" aria-busy="true">
               {[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-[110px] rounded-xl" />)}
             </div>
+          ) : calls.isError ? (
+            <QueryError onRetry={() => void calls.refetch()} />
           ) : (calls.data ?? []).length === 0 ? (
-            <EmptyState title={t('home.noCallsTitle')} body={t('home.noCallsBody')} action={<Button onClick={() => setOpen(true)}>{t('home.newCall')}</Button>} />
+            <EmptyState icon={PhoneCall} title={t('home.noCallsTitle')} body={t('home.noCallsBody')} action={<Button onClick={() => setOpen(true)}>{t('home.newCall')}</Button>} />
           ) : (
             <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
               <StatCard icon={Phone} label={t('home.stats.calls')} value={String(stats.calls)} hint={stats.lastAt ? t('home.stats.callsHint', { when: when(stats.lastAt) }) : undefined} />
