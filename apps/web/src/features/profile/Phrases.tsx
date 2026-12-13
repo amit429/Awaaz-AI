@@ -1,10 +1,10 @@
-import { ChevronLeft, Plus, X } from 'lucide-react';
+import { ChevronLeft, MessageSquare, Plus, X } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
 import { AppShell } from '@/components/AppShell';
-import { EmptyState, RowList } from '@/components/Person';
+import { EmptyState, QueryError, RowList, RowListSkeleton } from '@/components/Person';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -33,8 +33,12 @@ export function Phrases() {
           <Button type="submit" disabled={!label.trim() || !text.trim() || add.isPending}><Plus className="size-4" /> {t('phrases.add')}</Button>
         </form>
 
-        {(phrases.data ?? []).length === 0 ? (
-          <EmptyState title={t('phrases.emptyTitle')} body={t('phrases.emptyBody')} />
+        {phrases.isLoading ? (
+          <RowListSkeleton rows={3} avatar={false} />
+        ) : phrases.isError ? (
+          <QueryError onRetry={() => void phrases.refetch()} />
+        ) : (phrases.data ?? []).length === 0 ? (
+          <EmptyState icon={MessageSquare} title={t('phrases.emptyTitle')} body={t('phrases.emptyBody')} />
         ) : (
           <RowList>
             {(phrases.data ?? []).map((p) => (

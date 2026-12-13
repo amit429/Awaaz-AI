@@ -1,12 +1,11 @@
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight, PhoneOff } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { AppShell } from '@/components/AppShell';
-import { EmptyState, Person, RowList } from '@/components/Person';
+import { EmptyState, Person, QueryError, RowList, RowListSkeleton } from '@/components/Person';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
 import { useCalls } from '@/hooks/useData';
 import { duration, maskNumber, when } from '@/lib/format';
 import { cn } from '@/lib/utils';
@@ -36,9 +35,11 @@ export function CallLog() {
         </div>
 
         {calls.isLoading ? (
-          <Skeleton className="h-48 w-full rounded-2xl" />
+          <RowListSkeleton rows={5} />
+        ) : calls.isError ? (
+          <QueryError onRetry={() => void calls.refetch()} />
         ) : shown.length === 0 ? (
-          <EmptyState title={t('log.emptyTitle')} body={t(rows.length === 0 ? 'log.emptyBody' : 'log.emptyFilter')} />
+          <EmptyState icon={PhoneOff} title={t('log.emptyTitle')} body={t(rows.length === 0 ? 'log.emptyBody' : 'log.emptyFilter')} />
         ) : (
           <RowList>
             {shown.map((c) => (

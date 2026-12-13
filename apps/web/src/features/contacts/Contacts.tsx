@@ -1,17 +1,16 @@
-import { Pencil, Phone, Plus, Star, Trash2 } from 'lucide-react';
+import { Pencil, Phone, Plus, Star, Trash2, Users } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LanguageSelect } from '@/components/LanguageSelect';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { AppShell } from '@/components/AppShell';
-import { EmptyState, Person, RowList } from '@/components/Person';
+import { EmptyState, Person, QueryError, RowList, RowListSkeleton } from '@/components/Person';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet';
-import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { useContacts, useDeleteContact, useSaveContact } from '@/hooks/useData';
@@ -59,9 +58,10 @@ export function Contacts() {
 
   return (
     <AppShell title={t('contacts.title')} action={<Button onClick={() => setDraft({ ...blank })}><Plus className="size-4" /> {t('contacts.add')}</Button>}>
-      {contacts.isLoading && <Skeleton className="h-40 w-full rounded-2xl" />}
+      {contacts.isLoading && <RowListSkeleton rows={4} />}
+      {contacts.isError && <QueryError onRetry={() => void contacts.refetch()} />}
       {contacts.data?.length === 0 && (
-        <EmptyState title={t('contacts.emptyTitle')} body={t('contacts.emptyBody')} action={<Button onClick={() => setDraft({ ...blank })}>{t('contacts.addFirst')}</Button>} />
+        <EmptyState icon={Users} title={t('contacts.emptyTitle')} body={t('contacts.emptyBody')} action={<Button onClick={() => setDraft({ ...blank })}>{t('contacts.addFirst')}</Button>} />
       )}
       {(contacts.data?.length ?? 0) > 0 && (
         <RowList>

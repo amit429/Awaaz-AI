@@ -41,8 +41,24 @@ export function CallDetail() {
 
   return (
     <AppShell title={call?.name ?? (call ? maskNumber(call.other_number) : t('common.call'))} action={<Button variant="ghost" asChild><Link to="/calls"><ChevronLeft className="size-4" /> {t('nav.log')}</Link></Button>}>
-      {q.isLoading && <Skeleton className="h-48 w-full rounded-2xl" />}
-      {q.isError && <Alert variant="destructive" role="alert"><AlertDescription>{t('history.loadFailed')}</AlertDescription></Alert>}
+      {q.isLoading && (
+        <div className="grid gap-6" aria-busy="true">
+          <div className="flex gap-4"><Skeleton className="h-4 w-32" /><Skeleton className="h-4 w-24" /><Skeleton className="h-5 w-16 rounded-full" /></div>
+          <div className="grid gap-2">
+            <Skeleton className="h-14 w-3/4 rounded-2xl" />
+            <Skeleton className="h-14 w-2/3 self-end rounded-2xl" />
+            <Skeleton className="h-14 w-3/4 rounded-2xl" />
+          </div>
+        </div>
+      )}
+      {q.isError && (
+        <Alert variant="destructive" role="alert">
+          <AlertDescription className="flex flex-wrap items-center justify-between gap-3">
+            <span>{t('history.loadFailed')}</span>
+            <Button size="sm" variant="outline" onClick={() => void q.refetch()}>{t('common.tryAgain')}</Button>
+          </AlertDescription>
+        </Alert>
+      )}
       {call && (
         <div className="grid gap-6">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
